@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TelegramStreamT WebApp</title>
+  <style>
+    body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f7fafc}
+    .card{max-width:420px;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.08);text-align:center;background:white}
+    button{margin-top:12px;padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Привет! Это WebApp</h1>
+    <p id="user">Открыто не в Telegram</p>
+    <button id="btn">Нажми меня</button>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    const btn = document.getElementById('btn');
+    function safe(fn){ try{fn()}catch(e){} }
+    safe(()=>{
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try { tg.expand(); } catch(e) {}
+        const u = (tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+        document.getElementById('user').textContent = u ? ('Привет, ' + (u.first_name||u.username||u.id)) : 'Открыто в Telegram';
+        btn.addEventListener('click', ()=> {
+          // Отправим данные боту (web_app_data)
+          tg.sendData('btn_clicked');
+        });
+      } else {
+        document.getElementById('user').textContent = 'Открыто вне Telegram';
+        btn.addEventListener('click', ()=> alert('Кнопка нажата'));
+      }
+    });
+  </script>
+</body>
+</html>
